@@ -1,0 +1,83 @@
+<view class="chassis {{playing ? 'is-playing' : ''}} {{loading ? 'is-loading' : ''}}">
+
+  <view class="nav" style="padding-top:{{statusBar}}px;height:{{statusBar + navHeight}}px">
+    <text class="brand__name">{{brand}}</text>
+    <text class="brand__sub">radio</text>
+  </view>
+
+  <view class="body">
+
+    <!-- 横拉条幅：嵌进机身的玻璃窗；下沿的调谐刻度代替轮播圆点 -->
+    <view class="display">
+      <swiper class="display__track" autoplay interval="4000" duration="320" circular bindchange="onSlide">
+        <swiper-item wx:for="{{banners}}" wx:key="id">
+          <view class="slide slide--{{index % 4}}" bindtap="onBanner" data-station="{{item.station}}">
+            <image wx:if="{{item.image}}" class="slide__img" src="{{item.image}}" mode="aspectFill" />
+            <view class="slide__shade"></view>
+            <view class="slide__on"><view class="lamp {{item.live ? 'lamp--on' : ''}}"></view><text>{{item.tag}}</text></view>
+            <text class="slide__title">{{item.title}}</text>
+            <text class="slide__meta">{{item.meta}}</text>
+          </view>
+        </swiper-item>
+      </swiper>
+      <view class="display__gloss"></view>
+      <view class="dialscale display__scale">
+        <view class="dialscale__ticks"></view>
+        <view class="dialscale__needle" style="left:{{needle}}%"></view>
+      </view>
+    </view>
+
+    <!-- 四个传统电台直播流 -->
+    <view class="zone">
+      <view class="zone__label"><text>直播频率</text><text class="zone__en">live</text></view>
+      <view class="well grid">
+        <view wx:for="{{stations}}" wx:key="id" class="key {{currentId === item.id ? 'is-on' : ''}}"
+              hover-class="is-down" hover-stay-time="80" bindtap="onTune" data-id="{{item.id}}">
+          <view class="lamp"></view>
+          <text class="key__t">{{item.name}}</text>
+          <text class="key__s">{{item.tag}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 六个 Audiolib 音乐模块 -->
+    <view class="zone">
+      <view class="zone__label"><text>智能体电台</text><text class="zone__en">audiolib</text></view>
+      <view class="well grid">
+        <view wx:for="{{libraries}}" wx:key="id" class="mkey {{currentId === item.id ? 'is-on' : ''}}"
+              hover-class="is-down" hover-stay-time="80" bindtap="onTune" data-id="{{item.id}}">
+          <text>{{item.name}}</text>
+          <view class="lamp"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 通栏广告位：有图就显示图，没图显示铭牌 -->
+    <view class="plate" bindtap="onAd">
+      <image wx:if="{{ad.image}}" class="plate__img" src="{{ad.image}}" mode="aspectFill" />
+      <block wx:else>
+        <view class="plate__screw"></view>
+        <text class="plate__t">活动与广告位</text>
+        <view class="plate__screw"></view>
+      </block>
+    </view>
+
+  </view>
+
+  <!-- 底部功能键 -->
+  <view class="tabbar">
+    <view class="tab" hover-class="is-down" hover-stay-time="80" bindtap="onRoute" data-to="points">
+      <view class="tab__ico ico ico--star"></view><text>爱乐积分</text>
+    </view>
+    <view class="knob knob--tab" hover-class="is-down" hover-stay-time="80" bindtap="onKnob" bindlongpress="onOpenPlayer">
+      <view class="knob__bezel"><view class="knob__face">
+        <view class="knob__index"></view>
+        <view class="knob__glyph ico {{playing || loading ? 'ico--pause' : 'ico--play'}}"></view>
+      </view></view>
+    </view>
+    <view class="tab" hover-class="is-down" hover-stay-time="80" bindtap="onRoute" data-to="member">
+      <view class="tab__ico ico ico--user"></view><text>我的会员</text>
+    </view>
+  </view>
+
+</view>

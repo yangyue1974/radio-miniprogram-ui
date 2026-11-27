@@ -1,0 +1,113 @@
+.brand__name { font-size:36rpx; font-weight:500; letter-spacing:.04em; text-shadow:0 2rpx 0 var(--hl-soft); }
+.brand__sub { margin-left:16rpx; font-size:22rpx; color:var(--ink-soft); letter-spacing:.12em; }
+
+.body { flex:1; padding:12rpx 32rpx calc(200rpx + env(safe-area-inset-bottom)); }
+
+/* ── 条幅：嵌进机身的玻璃窗 ────────────────────────────────────────────── */
+.display {
+  position:relative; height:312rpx; border-radius:12rpx; overflow:hidden;
+  background:linear-gradient(180deg, var(--glass-lo) 0%, var(--glass) 40%, var(--glass-hi) 100%);
+  box-shadow:inset 0 4rpx 12rpx rgba(0,0,0,.6), 0 2rpx 0 var(--hl-soft), 0 0 0 2rpx var(--edge);
+}
+.display__track { width:100%; height:100%; }
+/* 玻璃上的一道斜向反光 */
+.display__gloss {
+  position:absolute; left:0; top:0; right:0; bottom:0; pointer-events:none;
+  background:linear-gradient(115deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.04) 28%, transparent 28.3%);
+}
+.display__scale { position:absolute; left:36rpx; right:36rpx; bottom:20rpx; pointer-events:none; }
+
+.slide {
+  position:relative; width:100%; height:100%; padding:32rpx 36rpx 88rpx;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  color:var(--glass-ink);
+}
+/* 没有海报图时，每张一个角度的暗光 */
+.slide--0 { background:radial-gradient(120% 140% at 85% 0%, rgba(232,80,30,.30), transparent 62%); }
+.slide--1 { background:radial-gradient(120% 140% at 15% 0%, rgba(255,255,255,.16), transparent 62%); }
+.slide--2 { background:radial-gradient(120% 140% at 60% 0%, rgba(232,80,30,.22), transparent 62%); }
+.slide--3 { background:radial-gradient(120% 140% at 95% 0%, rgba(255,255,255,.13), transparent 62%); }
+.slide__img { position:absolute; left:0; top:0; width:100%; height:100%; }
+/* 有图时压一层由下往上的暗角，保证字看得清 */
+.slide__shade { position:absolute; left:0; top:0; right:0; bottom:0; background:linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,.7) 100%); }
+.slide__img + .slide__shade { display:block; }
+.slide__shade { display:none; }
+.slide__on { position:absolute; left:36rpx; top:28rpx; display:flex; align-items:center; font-size:22rpx; letter-spacing:.14em; color:var(--glass-soft); }
+.slide__on .lamp { margin-right:16rpx; }
+.slide__title { position:relative; font-size:56rpx; font-weight:500; line-height:1.2; letter-spacing:.02em; }
+.slide__meta { position:relative; margin-top:4rpx; font-size:26rpx; color:var(--glass-soft); }
+
+/* ── 功能区 ────────────────────────────────────────────────────────────── */
+.zone { margin-top:24rpx; }
+.zone__label {
+  display:flex; justify-content:space-between; align-items:baseline; padding:0 4rpx 12rpx;
+  font-size:24rpx; color:var(--ink-soft); letter-spacing:.08em; text-shadow:0 2rpx 0 var(--hl-soft);
+}
+.zone__en { font-size:22rpx; letter-spacing:.14em; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:14rpx 16rpx; }
+
+/* ── 音乐键：凸面深色键 ────────────────────────────────────────────────── */
+.mkey {
+  position:relative; height:88rpx; padding:0 28rpx;
+  display:flex; align-items:center; justify-content:space-between;
+  border-radius:8rpx;
+  background:linear-gradient(180deg, var(--mkey-hi) 0%, var(--mkey) 46%, var(--mkey-lo) 100%);
+  color:var(--mkey-ink); font-size:30rpx; font-weight:500;
+  box-shadow:inset 0 2rpx 0 rgba(255,255,255,.30), inset 0 0 0 2rpx rgba(0,0,0,.35), 0 2rpx 4rpx var(--drop), 0 6rpx 14rpx rgba(0,0,0,.22);
+  transition:transform 150ms ease-out, box-shadow 150ms ease-out;
+}
+.mkey::before { background:linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,0)); }
+.mkey .lamp { box-shadow:inset 0 2rpx 2rpx rgba(0,0,0,.6); }
+.mkey.is-on > .lamp { box-shadow:0 0 0 2rpx rgba(232,80,30,.35), 0 0 18rpx var(--accent-glow); }
+.mkey.is-down, .mkey.is-on {
+  transform:translateY(2rpx);
+  background:linear-gradient(180deg, var(--mkey-lo) 0%, var(--mkey) 100%);
+  box-shadow:inset 0 4rpx 10rpx rgba(0,0,0,.6), inset 0 0 0 2rpx rgba(0,0,0,.4), 0 2rpx 0 var(--hl-soft);
+}
+.mkey.is-down::before, .mkey.is-on::before { opacity:.2; }
+
+/* ── 广告位：螺丝固定的一块拉丝铭牌 ────────────────────────────────────── */
+.plate {
+  position:relative; margin-top:24rpx; height:128rpx; padding:0 24rpx; border-radius:12rpx; overflow:hidden;
+  display:flex; align-items:center; justify-content:space-between;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,.03) 1px 2px),
+    linear-gradient(180deg, var(--key-hi), var(--key-lo));
+  box-shadow:inset 0 2rpx 0 var(--hl), inset 0 0 0 2rpx var(--edge), 0 2rpx 4rpx var(--drop);
+}
+.plate__img { position:absolute; left:0; top:0; width:100%; height:100%; }
+.plate__t { font-size:30rpx; font-weight:500; letter-spacing:.2em; }
+.plate__screw {
+  width:18rpx; height:18rpx; border-radius:50%;
+  background:
+    linear-gradient(45deg, transparent 44%, rgba(0,0,0,.5) 44% 56%, transparent 56%),
+    radial-gradient(circle at 35% 30%, #FFFFFF, #86868B);
+  box-shadow:0 2rpx 0 var(--hl-soft), inset 0 0 0 1px rgba(0,0,0,.4);
+}
+
+/* ── 底部功能键 ────────────────────────────────────────────────────────── */
+.tabbar {
+  position:fixed; left:0; right:0; bottom:0; z-index:10;
+  height:calc(124rpx + env(safe-area-inset-bottom)); padding:16rpx 40rpx 0;
+  display:flex; align-items:flex-start; justify-content:space-between;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.022) 1px 3px),
+    linear-gradient(180deg, var(--body-hi), var(--body));
+  box-shadow:0 -2rpx 0 var(--edge), inset 0 2rpx 0 var(--hl), 0 -16rpx 36rpx rgba(0,0,0,.14);
+}
+.tab {
+  width:224rpx; height:88rpx; border-radius:8rpx;
+  display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(180deg, var(--key-hi), var(--key) 50%, var(--key-lo));
+  font-size:26rpx; font-weight:500;
+  box-shadow:inset 0 2rpx 0 var(--hl), inset 0 0 0 2rpx var(--edge), 0 2rpx 4rpx var(--drop);
+  transition:transform 150ms ease-out, box-shadow 150ms ease-out;
+}
+.tab.is-down { transform:translateY(2rpx); box-shadow:inset 0 4rpx 8rpx var(--cut), inset 0 0 0 2rpx var(--edge); }
+.tab__ico { width:36rpx; height:36rpx; margin-right:14rpx; }
+
+/* 首页的小旋钮：从功能条上探出来一截 */
+.knob--tab { width:140rpx; height:140rpx; margin-top:-44rpx; }
+.knob--tab .knob__bezel { padding:8rpx; box-shadow:0 2rpx 0 var(--hl-soft), 0 4rpx 8rpx rgba(0,0,0,.35), 0 12rpx 24rpx rgba(0,0,0,.24), inset 0 0 0 2rpx rgba(0,0,0,.2); }
+.knob--tab .knob__index { top:10rpx; width:4rpx; height:18rpx; margin-left:-2rpx; }
+.knob--tab .knob__glyph { left:24%; top:24%; width:52%; height:52%; }

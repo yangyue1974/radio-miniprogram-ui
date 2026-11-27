@@ -1,0 +1,9 @@
+# 只交付定稿的方案一（铝机身 · 银铝）：小程序界面代码、网页设计稿、说明
+/*
+!/.gitignore
+!/README.md
+!/miniprogram/
+!/v1-aluminium/
+!/docs/
+.DS_Store
+project.private.config.json

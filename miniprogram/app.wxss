@@ -1,0 +1,168 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   铝机身 · 银铝。两页共用的材质都在这里：机身、凹槽、指示灯、方键、
+   圆键、铝旋钮、调谐刻度。由设计稿 v1-aluminium 按 1px = 2rpx 换算而来。
+   ───────────────────────────────────────────────────────────────────────── */
+
+page {
+  /* 机身：冷灰阳极氧化铝 */
+  --body-hi:#F5F5F7; --body:#E0E0E4; --body-lo:#C8C8CE;
+  --well-lo:#AEAEB6; --well:#C0C0C7; --well-hi:#CACAD0;
+  --key-hi:#FCFCFD; --key:#ECECEF; --key-lo:#D5D5DA; --key-press:#CDCDD3;
+  --mkey-hi:#4A4A4E; --mkey:#2A2A2C; --mkey-lo:#1D1D1F; --mkey-ink:#F5F5F7;
+  --ink:#1D1D1F; --ink-soft:#56565B;
+  --lamp-off:#9A9AA1;
+
+  --hl:rgba(255,255,255,.9);
+  --hl-soft:rgba(255,255,255,.55);
+  --cut:rgba(0,0,0,.28);
+  --edge:rgba(0,0,0,.12);
+  --drop:rgba(0,0,0,.26);
+
+  --glass-hi:#2C2C2F; --glass:#1D1D1F; --glass-lo:#121214;
+  --glass-ink:#F5F5F7; --glass-soft:#A1A1A6;
+
+  --accent:#E8501E;
+  --accent-glow:rgba(232,80,30,.6);
+
+  height:100%;
+  background:#DFDFE3;
+  color:var(--ink);
+  font-family:"Helvetica Neue",Helvetica,"PingFang SC",Arial,sans-serif;
+  font-size:30rpx; line-height:1.5;
+}
+view, text, image, swiper { box-sizing:border-box; }
+
+/* ── 机身：上亮下暗，横向一层极细的拉丝 ─────────────────────────────────── */
+.chassis {
+  position:relative; min-height:100vh;
+  display:flex; flex-direction:column;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.022) 1px 3px),
+    linear-gradient(178deg, var(--body-hi) 0%, var(--body) 38%, var(--body-lo) 100%);
+}
+
+/* 自绘导航栏：高度由页面按状态栏和胶囊位置算好后写进 style */
+.nav { flex:none; display:flex; align-items:center; padding-left:32rpx; }
+
+/* ── 指示灯 ────────────────────────────────────────────────────────────── */
+.lamp {
+  flex:none; width:16rpx; height:16rpx; border-radius:50%;
+  background:radial-gradient(circle at 38% 32%, rgba(255,255,255,.35), transparent 60%), var(--lamp-off);
+  box-shadow:inset 0 2rpx 2rpx rgba(0,0,0,.45), 0 2rpx 0 var(--hl-soft);
+  transition:background 150ms ease-out, box-shadow 150ms ease-out;
+}
+.lamp--on, .is-on > .lamp {
+  background:radial-gradient(circle at 38% 32%, #FFC2A6, var(--accent) 70%);
+  box-shadow:inset 0 2rpx 2rpx rgba(0,0,0,.18), 0 0 0 2rpx rgba(232,80,30,.35), 0 0 18rpx var(--accent-glow);
+}
+
+/* ── 凹槽：铣进机身，上沿背光发暗，下唇反光 ─────────────────────────────── */
+.well {
+  padding:16rpx; border-radius:12rpx;
+  background:linear-gradient(180deg, var(--well-lo) 0%, var(--well) 32%, var(--well-hi) 100%);
+  box-shadow:inset 0 4rpx 10rpx var(--cut), inset 0 -2rpx 0 var(--hl-soft), 0 2rpx 0 var(--hl-soft);
+}
+
+/* ── 方键：缎面浅色键，立在凹槽里，按下会沉 ─────────────────────────────── */
+.key {
+  position:relative; height:100rpx; padding:0 24rpx;
+  display:flex; align-items:center;
+  border-radius:8rpx;
+  background:linear-gradient(180deg, var(--key-hi) 0%, var(--key) 50%, var(--key-lo) 100%);
+  color:var(--ink); font-size:30rpx; font-weight:500;
+  box-shadow:inset 0 2rpx 0 var(--hl), inset 0 0 0 2rpx var(--edge), 0 2rpx 4rpx var(--drop), 0 6rpx 12rpx rgba(0,0,0,.14);
+  transition:transform 150ms ease-out, box-shadow 150ms ease-out;
+}
+/* 键面上半截的一层光泽 */
+.key::before, .mkey::before {
+  content:""; position:absolute; left:2rpx; right:2rpx; top:2rpx; height:46%;
+  border-radius:6rpx 6rpx 24rpx 24rpx / 6rpx 6rpx 12rpx 12rpx;
+  background:linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0));
+}
+.key .lamp { margin-right:20rpx; }
+.key__t { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.key__s { flex:none; margin-left:12rpx; font-size:22rpx; font-weight:400; color:var(--ink-soft); letter-spacing:.08em; }
+.key.is-down, .key.is-on {
+  transform:translateY(2rpx);
+  background:linear-gradient(180deg, var(--key-press) 0%, var(--key-lo) 100%);
+  box-shadow:inset 0 4rpx 8rpx var(--cut), inset 0 0 0 2rpx var(--edge), 0 2rpx 0 var(--hl-soft);
+}
+.key.is-down::before, .key.is-on::before { opacity:.25; }
+
+/* ── 圆键：返回、上一个、下一个 ────────────────────────────────────────── */
+.round {
+  flex:none; width:64rpx; height:64rpx; border-radius:50%;
+  background:linear-gradient(180deg, var(--key-hi), var(--key) 50%, var(--key-lo));
+  box-shadow:inset 0 2rpx 0 var(--hl), inset 0 0 0 2rpx var(--edge), 0 2rpx 4rpx var(--drop), 0 6rpx 12rpx rgba(0,0,0,.14);
+  transition:transform 150ms ease-out, box-shadow 150ms ease-out;
+}
+.round--lg { width:116rpx; height:116rpx; }
+.round.is-down { transform:translateY(2rpx); box-shadow:inset 0 4rpx 8rpx var(--cut), inset 0 0 0 2rpx var(--edge); }
+
+/* 符号：统一用内嵌的矢量图做背景 */
+.ico { width:100%; height:100%; background-position:center; background-repeat:no-repeat; }
+.ico--back { background-size:36rpx; background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D1D1F' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 5.5L8 12l6.5 6.5'/%3E%3C/svg%3E"); }
+.ico--prev { background-size:44rpx; background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D1D1F' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 6L9 12l8 6zM7 6v12'/%3E%3C/svg%3E"); }
+.ico--next { background-size:44rpx; background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D1D1F' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 6l8 6-8 6zM17 6v12'/%3E%3C/svg%3E"); }
+.ico--star { background-size:36rpx; background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D1D1F' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.5l-5.1 2.8L8 13.5l-4.3-4 5.8-.7z'/%3E%3C/svg%3E"); }
+.ico--user { background-size:36rpx; background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D1D1F' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8.5' r='4'/%3E%3Cpath d='M4.5 20.5c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5'/%3E%3C/svg%3E"); }
+.ico--play { background-size:76%; background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72' fill='none' stroke='%231D1D1F' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M29 23L49 36L29 49Z'/%3E%3C/svg%3E"); }
+.ico--pause { background-size:76%; background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72' fill='none' stroke='%231D1D1F' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M30 24V48M42 24V48'/%3E%3C/svg%3E"); }
+
+/* ── 铝旋钮 ────────────────────────────────────────────────────────────── */
+.knob { flex:none; width:272rpx; height:272rpx; border-radius:50%; }
+/* 外圈：车出来的一道环，左上和右下各接住一道光 */
+.knob__bezel {
+  width:100%; height:100%; padding:14rpx; border-radius:50%;
+  background:conic-gradient(from 218deg,
+    #A9A9AE 0deg, #FFFFFF 46deg, #B5B5BA 96deg, #7E7E84 150deg,
+    #CDCDD2 210deg, #FFFFFF 250deg, #A1A1A6 306deg, #A9A9AE 360deg);
+  box-shadow:0 2rpx 0 var(--hl-soft), 0 4rpx 8rpx rgba(0,0,0,.35), 0 20rpx 44rpx rgba(0,0,0,.28), inset 0 0 0 2rpx rgba(0,0,0,.2);
+}
+/* 旋钮面：放射状拉丝，左上一处高光把它顶成微凸 */
+.knob__face {
+  position:relative; width:100%; height:100%; border-radius:50%;
+  background-image:
+    radial-gradient(circle at 36% 28%, rgba(255,255,255,.8) 0%, rgba(255,255,255,0) 58%),
+    radial-gradient(circle at 62% 88%, rgba(0,0,0,.16) 0%, rgba(0,0,0,0) 52%),
+    conic-gradient(from 0deg,
+      #F2F2F4, #D0D0D5 8%, #EFEFF2 16%, #D6D6DB 24%, #F4F4F6 33%, #CDCDD2 41%,
+      #EDEDF0 50%, #D3D3D8 58%, #F2F2F4 67%, #CFCFD4 75%, #F0F0F3 84%, #D4D4D9 92%, #F2F2F4 100%);
+  box-shadow:inset 0 0 0 2rpx rgba(0,0,0,.14), inset 0 2rpx 0 rgba(255,255,255,.8), inset 0 -12rpx 28rpx rgba(0,0,0,.10);
+  transition:transform 150ms ease-out;
+}
+.knob.is-down .knob__face { transform:scale(.985); }
+/* 顶上的刻线：停着是死铝色，播放时亮橙 */
+.knob__index {
+  position:absolute; top:18rpx; left:50%; width:6rpx; height:30rpx; margin-left:-3rpx; border-radius:2rpx;
+  background:#85858A;
+  box-shadow:inset 0 2rpx 2rpx rgba(0,0,0,.4), 0 2rpx 0 rgba(255,255,255,.7);
+  transition:background 150ms ease-out, box-shadow 150ms ease-out;
+}
+.is-playing .knob__index { background:var(--accent); box-shadow:inset 0 2rpx 2rpx rgba(0,0,0,.16), 0 0 16rpx var(--accent-glow); }
+.knob__glyph { position:absolute; left:30%; top:30%; width:40%; height:40%; }
+/* 正在缓冲：刻线慢闪 */
+.is-loading .knob__index { background:var(--accent); animation:blink 900ms ease-in-out infinite; }
+@keyframes blink { 0%,100% { opacity:1; } 50% { opacity:.25; } }
+
+/* ── 调谐刻度：短刻线、每隔一段一根长刻线、一条基线，橙色指针 ───────────── */
+.dialscale { position:relative; height:40rpx; }
+.dialscale__ticks {
+  position:absolute; left:0; right:0; bottom:8rpx; height:16rpx;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.5) 0 1px, transparent 1px 100%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.5) 0 1px, transparent 1px 100%),
+    linear-gradient(rgba(255,255,255,.4), rgba(255,255,255,.4));
+  background-size:calc(100% / 36) 8rpx, calc(100% / 3 - .34px) 16rpx, 100% 1px;
+  background-position:0 100%, 0 100%, 0 100%;
+  background-repeat:repeat-x, repeat-x, no-repeat;
+}
+.dialscale__needle {
+  position:absolute; bottom:2rpx; width:4rpx; height:38rpx; margin-left:-2rpx;
+  background:var(--accent); box-shadow:0 0 12rpx var(--accent-glow);
+  transition:left 320ms ease-out;
+}
+.dialscale__needle::after {
+  content:""; position:absolute; left:-6rpx; top:-2rpx; width:16rpx; height:10rpx;
+  background:var(--accent); clip-path:polygon(0 0,100% 0,50% 100%);
+}

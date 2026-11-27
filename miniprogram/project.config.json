@@ -1,0 +1,23 @@
+{
+  "appid": "touristappid",
+  "projectname": "radio-miniprogram",
+  "description": "电台小程序 · 铝机身（银铝）首页与播放页",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.4.8",
+  "srcMiniprogramRoot": "./",
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "tools"
+      }
+    ]
+  }
+}

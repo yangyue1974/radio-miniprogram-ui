@@ -1,0 +1,50 @@
+<view class="chassis player {{playing ? 'is-playing' : ''}} {{loading ? 'is-loading' : ''}}">
+
+  <view class="nav" style="padding-top:{{statusBar}}px;height:{{statusBar + navHeight}}px">
+    <view class="round" hover-class="is-down" hover-stay-time="80" bindtap="onBack"><view class="ico ico--back"></view></view>
+  </view>
+
+  <!-- 扬声器：同心圆孔洞；只在真有声音时，中心的孔里透出橙光 -->
+  <view class="speaker">
+    <view class="speaker__halo"></view>
+    <image class="speaker__img" src="/assets/grille.png" mode="aspectFit" />
+    <image class="speaker__img speaker__glow" src="/assets/grille-glow.png" mode="aspectFit" />
+  </view>
+
+  <!-- 刻度窗：正在放什么、放到哪里 -->
+  <view class="window">
+    <view class="window__on">
+      <view class="lamp {{playing ? 'lamp--on' : ''}}"></view>
+      <text>{{tag}}</text>
+      <text class="window__time">{{clock}}</text>
+    </view>
+    <text class="window__title">{{title}}</text>
+    <text class="window__src">{{source}}</text>
+    <view class="dialscale window__scale">
+      <view class="dialscale__ticks"></view>
+      <view class="dialscale__needle" style="left:{{progress}}%"></view>
+    </view>
+    <view class="window__foot"><text>{{left}}</text><text>{{right}}</text></view>
+    <view class="window__gloss"></view>
+  </view>
+
+  <!-- 走带：铝旋钮是唯一的主操作 -->
+  <view class="transport">
+    <view class="round round--lg" hover-class="is-down" hover-stay-time="80" bindtap="onPrev"><view class="ico ico--prev"></view></view>
+    <view class="knob" hover-class="is-down" hover-stay-time="80" bindtap="onToggle">
+      <view class="knob__bezel"><view class="knob__face">
+        <view class="knob__index"></view>
+        <view class="knob__glyph ico {{playing || loading ? 'ico--pause' : 'ico--play'}}"></view>
+      </view></view>
+    </view>
+    <view class="round round--lg" hover-class="is-down" hover-stay-time="80" bindtap="onNext"><view class="ico ico--next"></view></view>
+  </view>
+
+  <view class="well aux">
+    <view class="key key--sm {{fav ? 'is-on' : ''}}" hover-class="is-down" hover-stay-time="80" bindtap="onFav"><view class="lamp"></view><text>收藏</text></view>
+    <view class="key key--sm {{sleeping ? 'is-on' : ''}}" hover-class="is-down" hover-stay-time="80" bindtap="onSleep"><view class="lamp"></view><text>定时关闭</text></view>
+    <view class="key key--sm" hover-class="is-down" hover-stay-time="80" bindtap="onSchedule"><text>节目单</text></view>
+    <button class="key key--sm key--btn" hover-class="is-down" hover-stay-time="80" open-type="share">分享</button>
+  </view>
+
+</view>

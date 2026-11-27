@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>电台小程序 · 方案一 · 铝机身</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-skin="silver">
+
+<header class="sheet-head">
+  <div>
+    <h1>方案一 · 铝机身</h1>
+    <p>画布 375 × 812（即 750rpx 宽，1px = 2rpx）。点频率键、音乐键、旋钮都有反应。</p>
+  </div>
+  <div class="skin" role="group" aria-label="机身配色">
+    <button type="button" data-set-skin="silver" aria-pressed="true">银铝机身</button>
+    <button type="button" data-set-skin="black" aria-pressed="false">黑色机身</button>
+  </div>
+</header>
+
+<main class="sheet">
+
+  <!-- ═════════════ 首页 ═════════════ -->
+  <figure class="board">
+    <figcaption>① 首页</figcaption>
+    <div class="phone">
+      <div class="chassis" id="home">
+
+        <div class="status"><span>9:41</span><span class="status__r">5G ▮</span></div>
+
+        <header class="nav">
+          <div class="brand">
+            <span class="brand__name">电台名称</span>
+            <span class="brand__sub">radio</span>
+          </div>
+          <div class="capsule" aria-hidden="true"><i></i><i></i><i></i><b></b><em></em></div>
+        </header>
+
+        <div class="scroll">
+
+          <!-- 横拉 banner：一块嵌进机身的深色玻璃窗，下沿是调谐刻度，橙色指针指向当前这一张 -->
+          <section class="display" aria-label="正在直播">
+            <div class="display__track" id="banner">
+              <article class="slide" data-tone="a">
+                <p class="slide__on"><i class="lamp lamp--on"></i>on air</p>
+                <h2>早安摩登</h2>
+                <p class="slide__meta">摩登音乐 · 07:00 – 09:00</p>
+              </article>
+              <article class="slide" data-tone="b">
+                <p class="slide__on"><i class="lamp lamp--on"></i>on air</p>
+                <h2>新知会客厅</h2>
+                <p class="slide__meta">新知电台 · 09:00 – 10:30</p>
+              </article>
+              <article class="slide" data-tone="c">
+                <p class="slide__on"><i class="lamp"></i>今晚 20:00</p>
+                <h2>深夜唱片行</h2>
+                <p class="slide__meta">摩登音乐 · 20:00 – 22:00</p>
+              </article>
+              <article class="slide" data-tone="d">
+                <p class="slide__on"><i class="lamp"></i>本周更新</p>
+                <h2>播客 · 城市慢读</h2>
+                <p class="slide__meta">播客节目 · 第 12 期</p>
+              </article>
+            </div>
+            <div class="dialscale" id="bannerScale" aria-hidden="true">
+              <span class="dialscale__ticks"></span>
+              <span class="dialscale__needle"></span>
+            </div>
+          </section>
+
+          <!-- 四个传统电台直播流 -->
+          <section class="zone">
+            <p class="zone__label"><span>直播频率</span><span>live</span></p>
+            <div class="well">
+              <div class="grid grid--2">
+                <button class="key" type="button" data-station="摩登音乐" data-kind="live" aria-pressed="true">
+                  <i class="lamp"></i><span class="key__t">摩登音乐</span><span class="key__s">直播</span>
+                </button>
+                <button class="key" type="button" data-station="新知电台" data-kind="live" aria-pressed="false">
+                  <i class="lamp"></i><span class="key__t">新知电台</span><span class="key__s">直播</span>
+                </button>
+                <button class="key" type="button" data-station="XXXX" data-kind="live" aria-pressed="false">
+                  <i class="lamp"></i><span class="key__t">XXXX</span><span class="key__s">直播</span>
+                </button>
+                <button class="key" type="button" data-station="XXXX 播客节目" data-kind="live" aria-pressed="false">
+                  <i class="lamp"></i><span class="key__t">XXXX</span><span class="key__s">播客节目</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 六个 Audiolib 音乐模块 -->
+          <section class="zone">
+            <p class="zone__label"><span>智能体电台</span><span>audiolib</span></p>
+            <div class="well">
+              <div class="grid grid--2">
+                <button class="mkey" type="button" data-station="爵士" data-kind="music" aria-pressed="false"><span class="mkey__t">爵士</span><i class="lamp"></i></button>
+                <button class="mkey" type="button" data-station="古典" data-kind="music" aria-pressed="false"><span class="mkey__t">古典</span><i class="lamp"></i></button>
+                <button class="mkey" type="button" data-station="轻电子" data-kind="music" aria-pressed="false"><span class="mkey__t">轻电子</span><i class="lamp"></i></button>
+                <button class="mkey" type="button" data-station="民谣" data-kind="music" aria-pressed="false"><span class="mkey__t">民谣</span><i class="lamp"></i></button>
+                <button class="mkey" type="button" data-station="氛围" data-kind="music" aria-pressed="false"><span class="mkey__t">氛围</span><i class="lamp"></i></button>
+                <button class="mkey" type="button" data-station="专注" data-kind="music" aria-pressed="false"><span class="mkey__t">专注</span><i class="lamp"></i></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 通栏广告位 -->
+          <section class="plate" aria-label="活动与广告位">
+            <span class="plate__screw"></span>
+            <div>
+              <p class="plate__t">活动与广告位</p>
+              <p class="plate__s">通栏图 686 × 136rpx</p>
+            </div>
+            <span class="plate__screw"></span>
+          </section>
+
+        </div>
+
+        <!-- 底部功能键 -->
+        <nav class="tabbar">
+          <button class="tab" type="button"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.5l-5.1 2.8L8 13.5l-4.3-4 5.8-.7z"/></svg>爱乐积分</button>
+          <button class="knob knob--tab" type="button" id="tabKnob" aria-label="正在播放">
+            <span class="knob__bezel"><span class="knob__face"><i class="knob__index"></i>
+              <svg viewBox="0 0 72 72"><path class="g-play" d="M29 23L49 36L29 49Z"/><path class="g-pause" d="M30 24V48M42 24V48"/></svg>
+            </span></span>
+          </button>
+          <button class="tab" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1-4 4-5.5 7.5-5.5s6.500 1.500 7.500 5.500"/></svg>我的会员</button>
+        </nav>
+
+      </div>
+    </div>
+  </figure>
+
+  <!-- ═════════════ 播放页 ═════════════ -->
+  <figure class="board">
+    <figcaption>② 播放页</figcaption>
+    <div class="phone">
+      <div class="chassis chassis--player" id="player">
+
+        <div class="status"><span>9:41</span><span class="status__r">5G ▮</span></div>
+
+        <header class="nav">
+          <button class="round" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.500 6.500"/></svg></button>
+          <div class="capsule" aria-hidden="true"><i></i><i></i><i></i><b></b><em></em></div>
+        </header>
+
+        <!-- 扬声器：同心圆孔洞，播放时孔洞后面有一点暖光在呼吸 -->
+        <div class="speaker" aria-hidden="true">
+          <span class="speaker__glow"></span>
+          <svg id="grille" viewBox="0 0 264 264"></svg>
+        </div>
+
+        <!-- 刻度窗：正在放什么、放到哪里 -->
+        <section class="window">
+          <p class="window__on"><i class="lamp lamp--on" id="pLamp"></i><span id="pKind">on air · 直播</span><span class="window__time" id="pClock">07:00 – 09:00</span></p>
+          <h2 id="pTitle">早安摩登</h2>
+          <p class="window__src" id="pSrc">摩登音乐</p>
+          <div class="dialscale dialscale--window" id="pScale">
+            <span class="dialscale__ticks"></span>
+            <span class="dialscale__needle"></span>
+          </div>
+          <p class="window__foot"><span id="pNow">07:48</span><span id="pEnd">09:00</span></p>
+        </section>
+
+        <!-- 走带：铝旋钮是唯一的主操作 -->
+        <section class="transport">
+          <button class="round round--lg" type="button" aria-label="上一个"><svg viewBox="0 0 24 24"><path d="M17 6L9 12l8 6zM7 6v12"/></svg></button>
+          <button class="knob" type="button" id="play" aria-label="播放" aria-pressed="true">
+            <span class="knob__bezel"><span class="knob__face"><i class="knob__index"></i>
+              <svg viewBox="0 0 72 72"><path class="g-play" d="M29 23L49 36L29 49Z"/><path class="g-pause" d="M30 24V48M42 24V48"/></svg>
+            </span></span>
+          </button>
+          <button class="round round--lg" type="button" aria-label="下一个"><svg viewBox="0 0 24 24"><path d="M7 6l8 6-8 6zM17 6v12"/></svg></button>
+        </section>
+
+        <section class="well well--row">
+          <button class="key key--sm" type="button" data-toggle aria-pressed="false"><i class="lamp"></i>收藏</button>
+          <button class="key key--sm" type="button" data-toggle aria-pressed="false"><i class="lamp"></i>定时关闭</button>
+          <button class="key key--sm" type="button">节目单</button>
+          <button class="key key--sm" type="button">分享</button>
+        </section>
+
+      </div>
+    </div>
+  </figure>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

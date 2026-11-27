@@ -1,0 +1,480 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   电台小程序 · 首页与播放页
+
+   参照物是博朗的收音机：T3 的同心圆孔洞、TP1 的缎面机身和刻度窗、
+   ET66 的凸面深色键。做法：机身从上方受光，
+   凹槽是铣进去的，按键立在凹槽里、按下会沉，金属就是金属。
+
+   橙色只出现在博朗会放指示灯或指针的地方：亮着的灯、刻度上的指针、
+   旋钮转动时的刻线。
+
+   全部尺寸按 375 宽画布写的 px，搬进 WXSS 时乘 2 换成 rpx。
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* 银铝机身：冷灰阳极氧化铝（中性色取自 awesome-design-md 的 apple） */
+  --body-hi:#F5F5F7; --body:#E0E0E4; --body-lo:#C8C8CE;
+  --well-lo:#AEAEB6; --well:#C0C0C7; --well-hi:#CACAD0;
+  --key-hi:#FCFCFD; --key:#ECECEF; --key-lo:#D5D5DA; --key-press:#CDCDD3;
+  --mkey-hi:#4A4A4E; --mkey:#2A2A2C; --mkey-lo:#1D1D1F; --mkey-ink:#F5F5F7;
+  --chrome-hi:#FFFFFF; --chrome:#D2D2D7; --chrome-lo:#86868B;
+  --ink:#1D1D1F; --ink-soft:#56565B;
+  --lamp-off:#9A9AA1;
+  --bore:#4B4B50; --lip:rgba(255,255,255,.75);
+
+  --hl:rgba(255,255,255,.9);      /* 上沿受光 */
+  --hl-soft:rgba(255,255,255,.55);/* 凹槽下唇的反光 */
+  --cut:rgba(0,0,0,.28);          /* 凹槽上沿的阴影 */
+  --edge:rgba(0,0,0,.12);
+  --drop:rgba(0,0,0,.26);
+
+  /* 玻璃窗两套机身通用：深色烟熏玻璃 */
+  --glass-hi:#2C2C2F; --glass:#1D1D1F; --glass-lo:#121214;
+  --glass-ink:#F5F5F7; --glass-soft:#A1A1A6;
+
+  --accent:#E8501E;
+  --accent-glow:rgba(232,80,30,.6);
+
+  --radius:6px; --radius-sm:4px;
+  --ease:cubic-bezier(0,0,.2,1); --t:150ms;
+}
+
+/* 黑色机身：博朗黑机那条线（中性色取自 awesome-design-md 的 bmw-m） */
+[data-skin="black"] {
+  --body-hi:#3A3A3A; --body:#2B2B2B; --body-lo:#1C1C1C;
+  --well-lo:#0D0D0D; --well:#161616; --well-hi:#1E1E1E;
+  --key-hi:#4C4C4C; --key:#383838; --key-lo:#262626; --key-press:#222222;
+  --mkey-hi:#F2F2F2; --mkey:#C9C9C9; --mkey-lo:#9C9C9C; --mkey-ink:#161616;
+  --chrome-hi:#FFFFFF; --chrome:#BBBBBB; --chrome-lo:#6A6A6A;
+  --ink:#E6E6E6; --ink-soft:#9A9A9A;
+  --lamp-off:#555555;
+  --bore:#050505; --lip:rgba(255,255,255,.16);
+  --hl:rgba(255,255,255,.22); --hl-soft:rgba(255,255,255,.09);
+  --cut:rgba(0,0,0,.7); --edge:rgba(0,0,0,.5); --drop:rgba(0,0,0,.6);
+  --glass-hi:#1A1A1A; --glass:#0D0D0D; --glass-lo:#050505;
+}
+
+*,*::before,*::after { box-sizing:border-box; }
+body {
+  margin:0; padding:28px 24px 56px;
+  background:#77777C;
+  color:#F5F5F7;
+  font-family:"Helvetica Neue",Helvetica,"PingFang SC","HarmonyOS Sans SC",Arial,sans-serif;
+  font-size:15px; line-height:1.5; letter-spacing:.01em;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+[data-skin="black"] { background:#4A4A4C; }
+button { font:inherit; color:inherit; letter-spacing:inherit; border:none; cursor:pointer; }
+h1,h2,p,figure { margin:0; }
+i { font-style:normal; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+
+/* ── 设计稿外框（不属于小程序） ─────────────────────────────────────────── */
+
+.sheet-head {
+  display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px;
+  max-width:830px; margin:0 auto 24px;
+}
+.sheet-head h1 { font-size:20px; font-weight:500; }
+.sheet-head p { font-size:13px; opacity:.8; }
+.skin { display:flex; gap:8px; }
+.skin button {
+  height:36px; padding:0 14px; border-radius:4px; font-size:13px;
+  background:rgba(255,255,255,.14); color:#fff;
+}
+.skin button[aria-pressed="true"] { background:#F5F5F7; color:#1D1D1F; }
+
+.sheet { display:flex; flex-wrap:wrap; justify-content:center; gap:40px 80px; }
+.board figcaption { font-size:13px; margin-bottom:10px; opacity:.85; }
+.phone {
+  width:375px; height:812px;
+  border-radius:40px; overflow:hidden;
+  box-shadow:0 0 0 9px #0E0E10, 0 0 0 10px #3A3A3D, 0 30px 70px rgba(0,0,0,.4);
+}
+
+/* ── 机身 ──────────────────────────────────────────────────────────────── */
+
+.chassis {
+  position:relative;
+  width:100%; height:100%;
+  display:flex; flex-direction:column;
+  color:var(--ink);
+  /* 阳极氧化铝：上亮下暗，横向一层极细的拉丝 */
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.022) 1px 3px),
+    linear-gradient(178deg, var(--body-hi) 0%, var(--body) 38%, var(--body-lo) 100%);
+}
+
+.status {
+  flex:none; height:44px; padding:14px 30px 0;
+  display:flex; justify-content:space-between;
+  font-size:15px; font-weight:500;
+}
+.status__r { font-size:12px; letter-spacing:.04em; padding-top:2px; }
+
+.nav {
+  flex:none; height:44px; padding:0 7px 0 16px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.brand { display:flex; align-items:baseline; gap:8px; }
+.brand__name { font-size:18px; font-weight:500; letter-spacing:.04em; text-shadow:0 1px 0 var(--hl-soft); }
+.brand__sub { font-size:11px; color:var(--ink-soft); letter-spacing:.12em; }
+
+/* 微信右上角胶囊的占位（87 × 32，距右 7） */
+.capsule {
+  width:87px; height:32px; border-radius:16px;
+  display:flex; align-items:center; justify-content:center; gap:4px;
+  background:rgba(255,255,255,.35);
+  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.18);
+}
+.capsule i { width:4px; height:4px; border-radius:50%; background:var(--ink); }
+.capsule i:nth-child(2) { width:6px; height:6px; }
+.capsule b { width:.5px; height:18px; margin:0 9px; background:rgba(0,0,0,.2); }
+.capsule em { width:15px; height:15px; border-radius:50%; border:2.5px solid var(--ink); position:relative; }
+.capsule em::after { content:""; position:absolute; inset:2.5px; border-radius:50%; background:var(--ink); }
+[data-skin="black"] .capsule { background:rgba(0,0,0,.3); box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25); }
+[data-skin="black"] .capsule b { background:rgba(255,255,255,.25); }
+
+.scroll {
+  flex:1 1 auto; min-height:0;
+  overflow-y:auto; scrollbar-width:none;
+  padding:6px 16px 96px;
+}
+.scroll::-webkit-scrollbar { display:none; }
+
+/* ── 指示灯 ────────────────────────────────────────────────────────────── */
+
+.lamp {
+  flex:none; display:inline-block;
+  width:8px; height:8px; border-radius:50%;
+  background:radial-gradient(circle at 38% 32%, rgba(255,255,255,.35), transparent 60%), var(--lamp-off);
+  box-shadow:inset 0 1px 1px rgba(0,0,0,.45), 0 1px 0 var(--hl-soft);
+  transition:background var(--t) var(--ease), box-shadow var(--t) var(--ease);
+}
+.lamp--on,
+[aria-pressed="true"] > .lamp {
+  background:radial-gradient(circle at 38% 32%, #FFC2A6, var(--accent) 70%);
+  box-shadow:inset 0 1px 1px rgba(0,0,0,.18), 0 0 0 1px rgba(232,80,30,.35), 0 0 9px var(--accent-glow);
+}
+
+/* ── banner：嵌进机身的玻璃窗 ───────────────────────────────────────────── */
+
+.display {
+  position:relative;
+  height:156px;
+  border-radius:var(--radius);
+  overflow:hidden;
+  background:linear-gradient(180deg, var(--glass-lo) 0%, var(--glass) 40%, var(--glass-hi) 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(0,0,0,.6),
+    0 1px 0 var(--hl-soft),
+    0 0 0 1px var(--edge);
+}
+/* 玻璃上方的一道斜向反光 */
+.display::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(115deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.04) 28%, transparent 28.3%);
+}
+
+.display__track {
+  height:100%;
+  display:flex; overflow-x:auto;
+  scroll-snap-type:x mandatory; scrollbar-width:none;
+}
+.display__track::-webkit-scrollbar { display:none; }
+
+.slide {
+  flex:none; width:100%; height:100%;
+  scroll-snap-align:start;
+  padding:16px 18px 44px;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  color:var(--glass-ink);
+  /* 这里换成节目海报图；现在是每张一个角度的暗光，代替海报 */
+  background:radial-gradient(120% 140% at var(--gx,85%) 0%, var(--gc,rgba(232,80,30,.30)), transparent 62%);
+}
+.slide[data-tone="b"] { --gx:15%; --gc:rgba(255,255,255,.16); }
+.slide[data-tone="c"] { --gx:60%; --gc:rgba(232,80,30,.22); }
+.slide[data-tone="d"] { --gx:95%; --gc:rgba(255,255,255,.13); }
+
+.slide__on {
+  position:absolute; top:14px;
+  display:flex; align-items:center; gap:8px;
+  font-size:11px; letter-spacing:.14em; color:var(--glass-soft);
+}
+.slide h2 { font-size:28px; font-weight:500; line-height:1.2; letter-spacing:.02em; }
+.slide__meta { font-size:13px; color:var(--glass-soft); margin-top:2px; }
+
+/* 调谐刻度：代替轮播的小圆点，指针指向当前这一张 */
+.dialscale { --p:0; position:absolute; left:18px; right:18px; bottom:10px; height:20px; }
+.dialscale__ticks {
+  position:absolute; left:0; right:0; bottom:4px; height:8px;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.5) 0 1px, transparent 1px 100%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.5) 0 1px, transparent 1px 100%),
+    linear-gradient(rgba(255,255,255,.4), rgba(255,255,255,.4));
+  background-size:calc(100% / 36) 4px, calc(100% / 3 - .34px) 8px, 100% 1px;
+  background-position:0 100%, 0 100%, 0 100%;
+  background-repeat:repeat-x, repeat-x, no-repeat;
+}
+.dialscale__needle {
+  position:absolute; bottom:1px; left:calc(var(--p) * 1%);
+  width:2px; height:19px; margin-left:-1px;
+  background:var(--accent);
+  box-shadow:0 0 6px var(--accent-glow);
+  transition:left 320ms var(--ease);
+}
+.dialscale__needle::after {
+  content:""; position:absolute; left:-3px; top:-1px;
+  width:8px; height:5px; background:var(--accent);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+}
+
+/* ── 功能区：标签 + 凹槽 ───────────────────────────────────────────────── */
+
+.zone { margin-top:12px; }
+.zone__label {
+  display:flex; justify-content:space-between; align-items:baseline;
+  padding:0 2px 6px;
+  font-size:12px; color:var(--ink-soft); letter-spacing:.08em;
+  text-shadow:0 1px 0 var(--hl-soft);
+}
+.zone__label span:last-child { font-size:11px; letter-spacing:.14em; }
+
+/* 铣进机身的凹槽：上沿背光发暗，下唇反光 */
+.well {
+  padding:8px;
+  border-radius:var(--radius);
+  background:linear-gradient(180deg, var(--well-lo) 0%, var(--well) 32%, var(--well-hi) 100%);
+  box-shadow:inset 0 2px 5px var(--cut), inset 0 -1px 0 var(--hl-soft), 0 1px 0 var(--hl-soft);
+}
+.grid { display:grid; gap:7px 8px; }
+.grid--2 { grid-template-columns:1fr 1fr; }
+
+/* ── 直播键：缎面浅色键，立在凹槽里，带指示灯 ──────────────────────────── */
+
+.key {
+  position:relative;
+  height:50px; padding:0 12px;
+  display:flex; align-items:center; gap:10px;
+  border-radius:var(--radius-sm);
+  background:linear-gradient(180deg, var(--key-hi) 0%, var(--key) 50%, var(--key-lo) 100%);
+  color:var(--ink);
+  font-size:15px; font-weight:500; text-align:left;
+  box-shadow:
+    inset 0 1px 0 var(--hl),
+    inset 0 0 0 1px var(--edge),
+    0 1px 2px var(--drop),
+    0 3px 6px rgba(0,0,0,.14);
+  transition:transform var(--t) var(--ease), box-shadow var(--t) var(--ease), background var(--t) var(--ease);
+}
+/* 键面上半截的一层光泽 */
+.key::before, .mkey::before {
+  content:""; position:absolute; left:1px; right:1px; top:1px; height:46%;
+  border-radius:3px 3px 12px 12px / 3px 3px 6px 6px;
+  background:linear-gradient(180deg, var(--gloss,rgba(255,255,255,.55)), rgba(255,255,255,0));
+  pointer-events:none;
+}
+[data-skin="black"] .key { --gloss:rgba(255,255,255,.10); }
+.key__t { flex:1 1 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.key__s { flex:none; white-space:nowrap; font-size:11px; font-weight:400; color:var(--ink-soft); letter-spacing:.08em; }
+
+.key:active, .key[aria-pressed="true"] {
+  transform:translateY(1px);
+  background:linear-gradient(180deg, var(--key-press) 0%, var(--key-lo) 100%);
+  box-shadow:inset 0 2px 4px var(--cut), inset 0 0 0 1px var(--edge), 0 1px 0 var(--hl-soft);
+}
+.key:active::before, .key[aria-pressed="true"]::before { opacity:.25; }
+
+/* ── 音乐键：ET66 那种凸面深色键 ───────────────────────────────────────── */
+
+.mkey {
+  position:relative;
+  height:44px; padding:0 14px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-radius:var(--radius-sm);
+  background:linear-gradient(180deg, var(--mkey-hi) 0%, var(--mkey) 46%, var(--mkey-lo) 100%);
+  color:var(--mkey-ink);
+  font-size:15px; font-weight:500;
+  --gloss:rgba(255,255,255,.20);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.30),
+    inset 0 0 0 1px rgba(0,0,0,.35),
+    0 1px 2px var(--drop),
+    0 3px 7px rgba(0,0,0,.22);
+  transition:transform var(--t) var(--ease), box-shadow var(--t) var(--ease), background var(--t) var(--ease);
+}
+[data-skin="black"] .mkey { --gloss:rgba(255,255,255,.5); box-shadow:inset 0 1px 0 rgba(255,255,255,.8), inset 0 0 0 1px rgba(0,0,0,.4), 0 1px 2px var(--drop), 0 3px 7px rgba(0,0,0,.5); }
+.mkey .lamp { box-shadow:inset 0 1px 1px rgba(0,0,0,.6); }
+.mkey[aria-pressed="true"] > .lamp { box-shadow:0 0 0 1px rgba(232,80,30,.35), 0 0 9px var(--accent-glow); }
+.mkey:active, .mkey[aria-pressed="true"] {
+  transform:translateY(1px);
+  background:linear-gradient(180deg, var(--mkey-lo) 0%, var(--mkey) 100%);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.6), inset 0 0 0 1px rgba(0,0,0,.4), 0 1px 0 var(--hl-soft);
+}
+.mkey:active::before, .mkey[aria-pressed="true"]::before { opacity:.2; }
+
+/* ── 广告位：用四颗螺丝固定的一块铭牌 ──────────────────────────────────── */
+
+.plate {
+  margin-top:12px; height:64px; padding:0 12px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-radius:var(--radius);
+  text-align:center;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,.03) 1px 2px),
+    linear-gradient(180deg, var(--key-hi), var(--key-lo));
+  box-shadow:inset 0 1px 0 var(--hl), inset 0 0 0 1px var(--edge), 0 1px 2px var(--drop);
+}
+.plate__t { font-size:15px; font-weight:500; letter-spacing:.2em; }
+.plate__s { font-size:11px; color:var(--ink-soft); letter-spacing:.06em; }
+.plate__screw {
+  width:9px; height:9px; border-radius:50%;
+  background:
+    linear-gradient(45deg, transparent 44%, rgba(0,0,0,.5) 44% 56%, transparent 56%),
+    radial-gradient(circle at 35% 30%, var(--chrome-hi), var(--chrome-lo));
+  box-shadow:0 1px 0 var(--hl-soft), inset 0 0 0 .5px rgba(0,0,0,.4);
+}
+
+/* ── 底部功能键 ────────────────────────────────────────────────────────── */
+
+.tabbar {
+  position:absolute; left:0; right:0; bottom:0;
+  height:86px; padding:0 20px 26px;
+  display:flex; align-items:center; justify-content:space-between;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.022) 1px 3px),
+    linear-gradient(180deg, var(--body-hi), var(--body));
+  box-shadow:0 -1px 0 var(--edge), inset 0 1px 0 var(--hl), 0 -8px 18px rgba(0,0,0,.14);
+}
+.tab {
+  width:112px; height:44px;
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  border-radius:var(--radius-sm);
+  background:linear-gradient(180deg, var(--key-hi), var(--key) 50%, var(--key-lo));
+  color:var(--ink); font-size:13px; font-weight:500;
+  box-shadow:inset 0 1px 0 var(--hl), inset 0 0 0 1px var(--edge), 0 1px 2px var(--drop);
+  transition:transform var(--t) var(--ease), box-shadow var(--t) var(--ease);
+}
+.tab:active { transform:translateY(1px); box-shadow:inset 0 2px 4px var(--cut), inset 0 0 0 1px var(--edge); }
+.tab svg, .round svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linejoin:round; stroke-linecap:round; }
+
+/* ── 铝旋钮 ────────────────────────────────────────────────────────────── */
+
+.knob { width:136px; height:136px; padding:0; background:none; border-radius:50%; color:#1D1D1F; }
+.knob--tab { width:70px; height:70px; margin-top:-22px; }
+
+/* 外圈：车出来的一道环，左上和右下各接住一道光 */
+.knob__bezel {
+  display:block; width:100%; height:100%; padding:7px; border-radius:50%;
+  background:conic-gradient(from 218deg,
+    #A9A9AE 0deg, #FFFFFF 46deg, #B5B5BA 96deg, #7E7E84 150deg,
+    #CDCDD2 210deg, #FFFFFF 250deg, #A1A1A6 306deg, #A9A9AE 360deg);
+  box-shadow:0 1px 0 var(--hl-soft), 0 2px 4px rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.28), inset 0 0 0 1px rgba(0,0,0,.2);
+}
+.knob--tab .knob__bezel { padding:4px; box-shadow:0 1px 0 var(--hl-soft), 0 2px 4px rgba(0,0,0,.35), 0 6px 12px rgba(0,0,0,.24), inset 0 0 0 1px rgba(0,0,0,.2); }
+
+/* 旋钮面：放射状拉丝，左上一处高光把它顶成微凸 */
+.knob__face {
+  position:relative; display:grid; place-items:center;
+  width:100%; height:100%; border-radius:50%;
+  background-image:
+    radial-gradient(circle at 36% 28%, rgba(255,255,255,.8) 0%, rgba(255,255,255,0) 58%),
+    radial-gradient(circle at 62% 88%, rgba(0,0,0,.16) 0%, rgba(0,0,0,0) 52%),
+    conic-gradient(from 0deg,
+      #F2F2F4, #D0D0D5 8%, #EFEFF2 16%, #D6D6DB 24%, #F4F4F6 33%, #CDCDD2 41%,
+      #EDEDF0 50%, #D3D3D8 58%, #F2F2F4 67%, #CFCFD4 75%, #F0F0F3 84%, #D4D4D9 92%, #F2F2F4 100%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.8), inset 0 -6px 14px rgba(0,0,0,.10);
+  transition:transform var(--t) var(--ease);
+}
+.knob:active .knob__face { transform:scale(.985); }
+
+.knob__index {
+  position:absolute; top:9px; left:50%; width:3px; height:15px; margin-left:-1.5px; border-radius:1px;
+  background:#85858A;
+  box-shadow:inset 0 1px 1px rgba(0,0,0,.4), 0 1px 0 rgba(255,255,255,.7);
+  transition:background var(--t) var(--ease), box-shadow var(--t) var(--ease);
+}
+.knob--tab .knob__index { top:5px; height:9px; width:2px; margin-left:-1px; }
+.is-playing .knob__index { background:var(--accent); box-shadow:inset 0 1px 1px rgba(0,0,0,.16), 0 0 8px var(--accent-glow); }
+
+.knob svg { width:52px; height:52px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:square; stroke-linejoin:miter; }
+.knob--tab svg { width:34px; height:34px; stroke-width:2.6; }
+.g-pause { display:none; }
+.is-playing .g-play { display:none; }
+.is-playing .g-pause { display:block; }
+
+/* ── 圆键：返回、上一个、下一个 ────────────────────────────────────────── */
+
+.round {
+  width:32px; height:32px; border-radius:50%;
+  display:grid; place-items:center;
+  background:linear-gradient(180deg, var(--key-hi), var(--key) 50%, var(--key-lo));
+  color:var(--ink);
+  box-shadow:inset 0 1px 0 var(--hl), inset 0 0 0 1px var(--edge), 0 1px 2px var(--drop), 0 3px 6px rgba(0,0,0,.14);
+  transition:transform var(--t) var(--ease), box-shadow var(--t) var(--ease);
+}
+.round--lg { width:58px; height:58px; }
+.round--lg svg { width:22px; height:22px; }
+.round:active { transform:translateY(1px); box-shadow:inset 0 2px 4px var(--cut), inset 0 0 0 1px var(--edge); }
+
+/* ── 播放页 ────────────────────────────────────────────────────────────── */
+
+.chassis--player .nav { padding-left:16px; }
+
+.speaker {
+  position:relative; flex:none;
+  width:264px; height:264px; margin:10px auto 0;
+  border-radius:50%;
+}
+.speaker svg { position:relative; display:block; width:100%; height:100%; }
+.speaker .bore { fill:var(--bore); }
+.speaker .lip { fill:var(--lip); }
+/* 只在真有声音时亮：孔洞后面的一点暖光 */
+.speaker__glow {
+  position:absolute; inset:10%; border-radius:50%;
+  background:radial-gradient(circle, rgba(232,80,30,.16), rgba(232,80,30,0) 68%);
+  opacity:0; transition:opacity 600ms var(--ease);
+}
+.is-playing .speaker__glow { opacity:1; animation:breathe 5s ease-in-out infinite; }
+@keyframes breathe { 0%,100% { opacity:.35; } 50% { opacity:1; } }
+/* 靠近中心的孔洞里透出橙光，越往外越暗 */
+.speaker .embers { opacity:0; transition:opacity 600ms var(--ease); }
+.speaker .ember { fill:var(--accent); }
+.is-playing .speaker .embers { opacity:1; animation:breathe 5s ease-in-out infinite; }
+
+.window {
+  position:relative; flex:none;
+  margin:16px 16px 0; padding:14px 18px 12px;
+  border-radius:var(--radius);
+  color:var(--glass-ink);
+  background:linear-gradient(180deg, var(--glass-lo) 0%, var(--glass) 40%, var(--glass-hi) 100%);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.6), 0 1px 0 var(--hl-soft), 0 0 0 1px var(--edge);
+  overflow:hidden;
+}
+.window::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(115deg, rgba(255,255,255,.11) 0%, rgba(255,255,255,.03) 24%, transparent 24.3%);
+}
+.window__on { display:flex; align-items:center; gap:8px; font-size:11px; letter-spacing:.14em; color:var(--glass-soft); }
+.window__time { margin-left:auto; letter-spacing:.04em; }
+.window h2 { margin-top:8px; font-size:24px; font-weight:500; line-height:1.25; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.window__src { font-size:13px; color:var(--glass-soft); }
+.dialscale--window { position:relative; left:0; right:0; bottom:0; margin:10px 0 4px; height:22px; }
+.dialscale--window .dialscale__ticks { background-size:calc(100% / 48) 4px, calc(100% / 4 - .25px) 8px, 100% 1px; }
+.dialscale--window .dialscale__needle { transition:left 1s linear; }
+.window__foot { display:flex; justify-content:space-between; font-size:11px; color:var(--glass-soft); letter-spacing:.04em; }
+
+.transport {
+  flex:1 1 auto; min-height:0;
+  display:flex; align-items:center; justify-content:center; gap:30px;
+}
+
+.well--row { flex:none; margin:0 16px 40px; display:grid; grid-template-columns:repeat(4,1fr); gap:7px; }
+.key--sm { height:44px; padding:0; justify-content:center; gap:7px; font-size:13px; }
+
+@media (prefers-reduced-motion:reduce) {
+  .is-playing .speaker__glow, .is-playing .speaker .embers { animation:none; opacity:.7; }
+  .dialscale__needle { transition:none; }
+}
